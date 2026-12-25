@@ -4,7 +4,7 @@ description: Classify a germline SNV or small indel with ACMG/AMP 2015 and ClinG
 license: MIT
 compatibility: Python 3.8+ (standard library only) and internet access to NCBI, Ensembl, gnomAD, ClinGen and Europe PMC.
 metadata:
-  version: "1.0.0-beta.2"
+  version: "0.5.0"
   author: Alex4Xu and contributors
 ---
 

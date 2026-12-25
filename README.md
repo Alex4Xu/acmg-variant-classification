@@ -5,7 +5,7 @@ An agent skill for germline SNV / small-indel classification with ACMG/AMP 2015 
 > **Research use only.** In our blind test about 57% of suggested classes matched the expert panel exactly. Do not use it for clinical sign-out.
 > Never enter patient identifiers.
 
-Version 1.0.0-beta.2 · MIT
+v0.5.0 · Under evaluation · MIT
 
 ## What it does
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 — 2026-12-25
+
+- Return to 0.x versioning while evaluation continues. This release supersedes 1.0.0-beta.2 without changing scripts or classification rules.
+
 ## 1.0.0-beta.2 — 2026-12-25
 
 - Documentation in English only. No change to scripts or classification rules.
