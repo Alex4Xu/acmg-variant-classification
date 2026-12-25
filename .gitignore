@@ -6,3 +6,6 @@ __pycache__/
 dist/
 build/
 .DS_Store
+*.pytest_cache/
+packet.json
+evidence.json

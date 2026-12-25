@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0-beta.1 — 2026-12-25
+
+Rewrite. The earlier workflow stays in the git history (v0.3.6).
+
+- New `scripts/fetch_evidence.py`: one command collects ClinVar, gnomAD v4, ClinGen CSpec, VEP and open full text, with NCBI fallback when Europe PMC is down.
+- New `scripts/score.py`: points and Table 5 class, quote check, caps, and the patient data that would change the class. Replaces `classifier.py` and `evidence_router.py`.
+- `SKILL.md` cut to about 70 lines; details moved to `references/`.
+- Single Supporting benign criterion stays VUS.
+- After unblinding the test set: indels are now left-aligned before the gnomAD query (they could look absent), repeat-style HGVS names are resolved, carrier-risk formula corrected, CNV refusal made explicit. Reported test figures are from before these fixes.
+
 ## 2026-04-26 13:45 CST — v0.3.3 clinical-safety hardening
 
 Backup before this round:

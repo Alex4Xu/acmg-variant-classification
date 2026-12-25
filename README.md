@@ -1,224 +1,74 @@
-# ACMG Variant Classification Workflow
+# ACMG Variant Classification Skill · ACMG 变异分级技能
 
-A portable workflow for structured ACMG/AMP-style interpretation of germline small variants (SNVs/indels).
+An agent skill for germline SNV / small-indel classification with ACMG/AMP 2015 and ClinGen rules. The script collects the evidence, the model reads it, and a second script does the scoring.
 
-This repository provides a reusable clinical-genetics workflow: normalize variant intake, collect evidence in a fixed source order, assign ACMG/AMP criteria with ClinGen refinements, detect conflicts, apply combination logic, and produce a review-ready summary. It is intentionally usable from plain CLI, AI agents, notebooks, LIMS/case-management systems, or human SOPs.
+给智能体用的胚系变异分级技能：**脚本取证据，模型读证据，程序算等级**。适用于支持 `SKILL.md` 的智能体。
 
-Version: 0.3.6
+> **Research use only · 仅供研究。** In our blind test about 57% of suggested classes matched the expert panel exactly. Do not use it for clinical sign-out. 盲测中建议等级与专家组完全一致的约 57%，不能用于临床签发。
+> Never enter patient identifiers. 不要输入患者身份信息。
 
-## What this skill is for
+Version 1.0.0-beta.1 · MIT
 
-Use this skill when you need a disciplined decision-support workflow for germline small-variant classification, especially when you want to avoid skipped evidence categories or over-reliance on database final assertions.
+## What it does · 功能
 
-Typical use cases:
+- Queries ClinVar, gnomAD v4, ClinGen specifications (CSpec), Ensembl VEP, Europe PMC / PubMed / PMC. No API key needed.
+- Reads open-access full text and returns the exact paragraph or **case-table row** that names the variant.
+- Uses the ClinGen gene-specific rules when they exist.
+- Checks that every quote is really in the evidence packet; computes points and the 2015 Table 5 class.
+- Says which patient or family data would change the class. Keeps "query failed" separate from "not found".
+- 自动查库、读开放全文、优先用 ClinGen 专病规则、核对引文、提示补哪项证据会改变等级。
 
-- Germline SNV/indel ACMG/AMP evidence review
-- ClinVar / gnomAD / ClinGen / literature evidence organization
-- Provisional classification summaries for expert review
-- Chinese clinical-style report drafting
-- Variant curation training and SOP standardization
+Not covered · 不适用：CNV, somatic, mitochondrial variants, clinical sign-out.
 
-This skill is not intended for:
+## Install · 安装
 
-- CNV/SV classification
-- Somatic oncology interpretation
-- Mitochondrial variant interpretation
-- Automated clinical sign-out
-- Replacing laboratory SOPs, VCEP specifications, or expert review
+Needs Python 3.8+ (standard library only) and internet access. 只需 Python 3.8+ 和联网，无需安装其他库。
 
-## Current guidance baseline
-
-The workflow starts from the 2015 ACMG/AMP framework and incorporates major ClinGen refinements.
-
-Important v0.3.6 update:
-
-- ClinGen Variant Classification Guidance is treated as the current hub for general and criteria-specific recommendations.
-- The ClinGen Sequence Variant Interpretation Working Group was retired in April 2025, but its recommendations remain important and are surfaced through the ClinGen guidance hub.
-- Gene/disease-specific ClinGen VCEP or CSpec specifications override generic ACMG/AMP logic when available.
-- ACMG/AMP/CAP/ClinGen SVC v4.0 is currently considered forthcoming / under development and should not be applied as current guidance until final release.
-- The default classifier follows ACMG/AMP 2015 Table 5 qualitative combinations.
-- `3 Moderate + 3 Supporting` is not a generic Pathogenic combination. Under the Tavtigian / ClinGen Bayesian point framework, it is 9 points and remains below the generic Pathogenic threshold; treat it as Likely Pathogenic unless a VCEP/CSpec or formally adopted lab framework says otherwise.
-- Empty intake placeholders no longer trigger literature deep dive by themselves; checked-but-empty or conflicting upstream sources do.
-- AlphaMissense developer default cutoffs are no longer listed as PP3/BP4 thresholds; use later calibrated intervals or VCEP/CSpec thresholds.
-- PP1/BS4 and PP4 now explicitly point to the ClinGen 2023 phenotype/segregation framework.
-- Documentation now uses neutral platform-agnostic wording without over-explaining runtime independence.
-
-Key refinements covered:
-
-- Point-based de novo scoring: PS2 / PM6
-- Disease-specific population frequency thresholds: BA1 / BS1
-- PM2 defaulting to Supporting strength under SVI guidance
-- PVS1 decision tree and variable-strength loss-of-function interpretation
-- Splicing variant framework for PVS1 / PS1 / PP3 / BP4 / BP7
-- Functional evidence validation requirements for PS3 / BS3
-- Bayesian co-segregation scoring: PP1 / BS4
-- Calibrated computational evidence: PP3 / BP4
-- PM3 strength scaling for in-trans evidence
-- PP5 / BP6 deprecation
-- Criterion strength modification convention, e.g. PM2_Supporting
-
-## Repository contents
-
-```text
-SKILL.md
-  Full workflow definition and step-by-step ACMG/AMP technical reference; readable as a standalone SOP.
-
-scripts/classifier.py
-  Minimal ACMG/AMP combination logic engine. Plain Python.
-
-scripts/evidence_router.py
-  Heuristic source-priority router. Plain Python. It does not classify the variant; it recommends evidence-gathering order and drafts a candidate ledger.
-
-templates/intake.md
-  Structured case intake form.
-
-templates/evidence-table.md
-  Criterion recording sheet with default strength, applied strength, reason, source, and caveat.
-
-templates/external-evidence-checklist.md
-  Fixed source-order worksheet: ClinGen → ClinVar → gnomAD → literature → aggregators.
-
-templates/report_cn.md
-  Chinese clinical-style report skeleton.
-
-templates/example-intake.json
-  Example input record for evidence_router.py.
-
-references/sop.md
-  Detailed standard operating procedure.
-
-references/test_cases.json
-  Sample test cases for classifier.py.
-
-tests/test_evidence_router.py
-  Unit tests for the evidence router.
-
-tests/test_classifier.py
-  Unit tests for classifier edge cases and reference cases.
-
-CHANGELOG.md
-  Versioned change log and validation notes.
-```
-
-## Recommended workflow
-
-1. Confirm scope
-   - Germline SNV/indel only.
-   - Transcript, genome build, HGVS, disease context, and inheritance model should be defined before classification.
-
-2. Normalize the case
-   - Use templates/intake.md.
-   - Record known facts, unknowns, and unresolved blockers.
-
-3. Route evidence collection
-   - Use ClinGen first for VCEP/CSpec/gene-disease rules.
-   - Use ClinVar for prior assertions and review status.
-   - Use gnomAD for population frequency / absence evidence.
-   - Escalate to literature only when required.
-   - Treat VarSome / Franklin-style aggregators as triage aids, not final evidence.
-
-4. Assign criteria
-   - Record both default and applied strength.
-   - Attach every criterion to source evidence and caveats.
-   - Avoid double-counting.
-
-5. Resolve conflicts
-   - If pathogenic and benign evidence conflict, re-check independence and correct misapplied criteria.
-   - If unresolved, prefer VUS rather than forced certainty.
-
-6. Apply combination logic
-   - Use scripts/classifier.py or manually reproduce the logic.
-
-7. Produce review-ready output
-   - Variant summary
-   - Pathogenic evidence
-   - Benign evidence
-   - Conflicts / limitations
-   - Provisional class
-   - Reclassification triggers
-   - Explicit note that expert review is required
-
-## Quick validation
-
-Run from the repository root:
+Download the ZIP (Code → Download ZIP) or clone, and put the folder in your agent's skills directory, named `acmg-variant-classification`, with `SKILL.md` directly inside.
 
 ```bash
-python3 scripts/classifier.py references/test_cases.json
-python3 scripts/evidence_router.py templates/example-intake.json
+git clone https://github.com/Alex4Xu/acmg-variant-classification.git
 ```
 
-Expected classifier result:
+Tested in Hermes Agent with DeepSeek-Flash. Other agents that read `SKILL.md` should work but have not been tested. 已在 Hermes + DeepSeek-Flash 中实测；其他智能体尚未测试。
 
-```text
-passed: 13 / 13
-```
+## Use · 使用
 
-If pytest is installed:
+Ask in plain language · 直接用自然语言提问：
+
+> 帮我评一下这个变异的致病性：NM_000546.6(TP53):c.524G>A，Li-Fraumeni 综合征，常染色体显性
+
+Or run the scripts yourself · 也可直接运行脚本：
 
 ```bash
-python3 -m pytest -q tests/test_classifier.py tests/test_evidence_router.py
+python3 scripts/fetch_evidence.py "NM_000546.6:c.524G>A" --disease "Li-Fraumeni syndrome" --inheritance AD -o packet.json
+python3 scripts/score.py evidence.json --packet packet.json
+python3 scripts/score.py --codes "PVS1,PM2_Supporting,PM3"
+python3 -m unittest discover -s tests
 ```
 
-Expected pytest result:
+Behind a proxy set `HTTPS_PROXY`. 需要代理时设置 `HTTPS_PROXY`。
 
-```text
-11 passed
-```
+## Evaluation · 评估
 
-If pytest is unavailable, run the test modules directly as plain Python imports; the validation command is documented in SKILL.md.
+60 expert-panel variants, 12 per class, answers sealed until all outputs were stored. DeepSeek-Flash, thinking on:
 
-## Example: evidence router
+| | Exact five-class match · 五级一致 | P/LP ↔ B/LB reversed · 判反 |
+|---|---:|---:|
+| Model alone · 裸模型 | 16/60 (27%) | 6 |
+| Evidence packet, no skill · 只给证据包 | 35/60 (58%) | 0 |
+| This skill · 本技能 | 34/60 (57%) | 0 |
 
-```bash
-python3 scripts/evidence_router.py templates/example-intake.json
-```
+**The gain comes from evidence retrieval. The written instructions did not raise accuracy further**; they add traceability. With thinking turned off, and with a local Qwen4 35B, results with the instructions were lower than with the packet alone (Qwen 26 vs 34 of 60), so **turn thinking on**. 提升来自自动取证，规则说明没有进一步提高准确率，作用在于可追溯；关闭思考或用本地千问时反而更低，**建议开启思考**。
 
-The router returns a structured plan including:
+Details, other models and limitations: [docs/EVALUATION.md](docs/EVALUATION.md).
 
-- Required source order
-- Blockers that prevent confident scoring
-- Candidate criteria needing outside evidence
-- Whether literature escalation is needed
-- Draft evidence ledger entries
+## Known limits · 已知不足
 
-Important: the router does not perform final classification.
+- Public sources rarely contain phenotype, segregation or phase data, so P is often under-called as LP, and LP as VUS. 常因缺患者资料而低判。
+- Supplementary files and paywalled papers are not read. Unread papers are listed.
+- Some specifications need data we do not fetch (for example TP53 functional datasets, aGVGD).
 
-## Example: classifier
+## Data sources and licences · 数据来源
 
-```bash
-python3 scripts/classifier.py references/test_cases.json
-```
-
-The classifier applies ACMG/AMP combination rules to already-assigned criteria. It assumes the evidence assignment has already been reviewed.
-
-## Portable usage modes
-
-This project can be used in several environments:
-
-1. Human SOP mode: copy the templates and SOP into a lab document-control system; use SKILL.md as the technical reference.
-2. CLI mode: run the Python helpers from any checkout with Python 3.
-3. Other-agent mode: give another AI agent SKILL.md plus the relevant templates/scripts; preserve the authority hierarchy, evidence-source order, and decision-support disclaimers.
-4. Integration mode: import or reimplement `classify()` and the router functions in an LIMS, notebook, or curation dashboard; keep the local evidence ledger as the source of truth.
-
-Avoid hard-coding installation-specific paths. A normal repository checkout should work as the default layout.
-
-
-## Safety and clinical limitations
-
-This repository is decision support only.
-
-Do not use it as the sole basis for clinical diagnosis, patient management, genetic counseling, embryo selection, or laboratory sign-out.
-
-Always apply:
-
-- Local laboratory SOPs
-- Disease-specific ClinGen VCEP / CSpec rules
-- Current ClinGen Variant Classification Guidance
-- Manual expert review
-- Appropriate privacy and data governance controls
-
-Sensitive genetic and medical data should be handled according to applicable institutional, legal, and ethical requirements. Avoid sending identifiable patient data to online services unless explicitly permitted and appropriately governed.
-
-## License
-
-MIT
+No database content is bundled. ClinGen and gnomAD: CC0, please cite. dbNSFP (REVEL, BayesDel via MyVariant.info), SpliceAI and other predictors carry their own terms, several for **non-commercial use only**; commercial users must check them. Follow NCBI, Ensembl and Europe PMC usage policies.
