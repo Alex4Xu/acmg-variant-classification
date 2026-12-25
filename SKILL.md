@@ -4,11 +4,11 @@ description: Classify a germline SNV or small indel with ACMG/AMP 2015 and ClinG
 license: MIT
 compatibility: Python 3.8+ (standard library only) and internet access to NCBI, Ensembl, gnomAD, ClinGen and Europe PMC.
 metadata:
-  version: "1.0.0-beta.1"
+  version: "1.0.0-beta.2"
   author: Alex4Xu and contributors
 ---
 
-# ACMG/AMP variant classification · 变异致病性分级
+# ACMG/AMP variant classification
 
 You read evidence. The scripts fetch data and do the arithmetic. **Never compute the class yourself and never cite anything that is not in the packet.** Answer in the user's language.
 
@@ -52,7 +52,7 @@ If a quote is not found or a code is dropped, fix `evidence.json` and rerun. Do 
 
 `patient_data_that_would_change_class` lists patient or family facts that would move the class. In blind tests this was the main gap: public sources rarely contain them. Ask the user about the top one or two (matching phenotype? parents tested? second allele and phase?) and rescore if they answer.
 
-**6. Report**, following `references/report.md`: suggested class, points, evidence table with sources, items for human review, what would change the class. Give a class even when items need review, and label it "research suggestion · 研究性建议". Do not replace the class with "cannot determine" unless identity failed.
+**6. Report**, following `references/report.md`: suggested class, points, evidence table with sources, items for human review, what would change the class. Give a class even when items need review, and label it "research suggestion" in the user's language. Do not replace the class with "cannot determine" unless identity failed.
 
 ## Rules most often broken
 

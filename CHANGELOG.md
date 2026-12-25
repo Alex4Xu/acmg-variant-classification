@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.2 — 2026-12-25
+
+- Documentation in English only. No change to scripts or classification rules.
+
 ## 1.0.0-beta.1 — 2026-12-25
 
 Rewrite. The earlier workflow stays in the git history (v0.3.6).

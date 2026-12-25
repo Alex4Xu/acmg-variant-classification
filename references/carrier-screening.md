@@ -18,5 +18,3 @@ Reporting
 - Common mild or low-penetrance alleles (for example GJB2 c.109G>A, UGT1A1*6/*28, HFE c.845G>A): describe effect and penetrance. High frequency excludes severe high-penetrance disease, not a real mild effect.
 - A gene linked to several diseases: classify per disease and inheritance. A variant can be LP for one and VUS for another.
 - Gamete donors: local eligibility policy decides; this skill does not.
-
-中文提示：变异致病性、受检者状态、后代风险三者分开写；携带者健康不能作为良性证据；VUS 不用于胚胎选择或产前诊断；仅一方携带时，患病风险 = 1/4 × 配偶残余携带概率。
